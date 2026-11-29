@@ -19,7 +19,7 @@
 #
 set -euo pipefail
 
-readonly VERSION="2.0.0"
+readonly VERSION="2.0.1"
 readonly LABEL="com.github.amane1234.rcmd-f18"
 readonly PLIST="/Library/LaunchAgents/$LABEL.plist"
 readonly STATE_DIR="/Library/Application Support/RcmdF18"
@@ -40,7 +40,25 @@ readonly MAPPING="{\"UserKeyMapping\":[{\"HIDKeyboardModifierMappingSrc\":$SRC_H
 # 시스템 설정 > 키보드 > 키보드 단축키 > 입력 소스
 #   60 = 이전 입력 소스 선택, 61 = 입력 메뉴에서 다음 소스 선택
 # F18 값: 문자 없음(65535), 가상 키코드 79(kVK_F18), 기능 키 플래그(0x800000)
-readonly HOTKEY_XML='<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>79</integer><integer>8388608</integer></array><key>type</key><string>standard</string></dict></dict>'
+readonly HOTKEY_XML='<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>enabled</key>
+	<true/>
+	<key>value</key>
+	<dict>
+		<key>parameters</key>
+		<array>
+			<integer>65535</integer>
+			<integer>79</integer>
+			<integer>8388608</integer>
+		</array>
+		<key>type</key>
+		<string>standard</string>
+	</dict>
+</dict>
+</plist>'
 readonly ACTIVATE="/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings"
 
 ACTION="install"
@@ -168,12 +186,15 @@ as_user() {
 
 # ------------------------------------------------------------------ 단축키 (사용자 쪽)
 # com.apple.symbolichotkeys 를 내보내서(export) 한 항목만 바꾼 뒤 다시 가져옴(import).
-# plutil 로 편집하므로 값의 형식(정수/불리언)이 macOS 가 쓰는 것과 같게 유지됨.
-# 인자: 동작(get|set|restore) 번호 [값]
+# 항목 이름이 "61" 같은 숫자라서 plutil 은 이를 배열 번호로 해석해 실패함.
+# 그래서 사전 키를 그대로 다루는 PlistBuddy 를 사용.
+# 인자: 동작(get|set) 번호 [값: plist XML 또는 ABSENT]
 read -r -d '' USER_HOTKEY_SH <<'EOS' || true
 set -eu
 action=$1 id=$2 value=${3:-}
 dom=com.apple.symbolichotkeys
+pb=/usr/libexec/PlistBuddy
+key=":AppleSymbolicHotKeys:$id"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 f=$tmp/hotkeys.plist
@@ -182,22 +203,18 @@ if ! defaults export "$dom" "$f" 2>/dev/null; then
     '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
     '<plist version="1.0"><dict/></plist>' >"$f"
 fi
-if ! plutil -extract AppleSymbolicHotKeys xml1 -o /dev/null "$f" >/dev/null 2>&1; then
-  plutil -insert AppleSymbolicHotKeys -xml '<dict/>' "$f"
+if ! "$pb" -c "Print :AppleSymbolicHotKeys" "$f" >/dev/null 2>&1; then
+  "$pb" -c "Add :AppleSymbolicHotKeys dict" "$f"
 fi
 case $action in
   get)
-    plutil -extract "AppleSymbolicHotKeys.$id" xml1 -o - "$f" 2>/dev/null || echo ABSENT
+    "$pb" -x -c "Print $key" "$f" 2>/dev/null || echo ABSENT
     ;;
   set)
-    plutil -replace "AppleSymbolicHotKeys.$id" -xml "$value" "$f"
-    defaults import "$dom" "$f"
-    ;;
-  restore)
-    if [ "$value" = ABSENT ]; then
-      plutil -remove "AppleSymbolicHotKeys.$id" "$f" 2>/dev/null || true
-    else
-      plutil -replace "AppleSymbolicHotKeys.$id" -xml "$value" "$f"
+    "$pb" -c "Delete $key" "$f" >/dev/null 2>&1 || true
+    if [ "$value" != ABSENT ]; then
+      printf '%s\n' "$value" >"$tmp/entry.plist"
+      "$pb" -c "Add $key dict" -c "Merge $tmp/entry.plist $key" "$f"
     fi
     defaults import "$dom" "$f"
     ;;
@@ -218,6 +235,10 @@ reload_hotkeys() {
   fi
 }
 
+is_f18() {
+  grep -q '<integer>79</integer>' <<<"$1" && grep -q '<true/>' <<<"$1"
+}
+
 # 단축키 값을 사람이 읽을 수 있게
 describe_hotkey() {
   local xml=$1
@@ -225,7 +246,7 @@ describe_hotkey() {
     say "읽지 못함" "could not read"
   elif [[ $xml == ABSENT ]]; then
     say "기본값 (변경한 적 없음)" "default (never changed)"
-  elif grep -q '<integer>79</integer>' <<<"$xml" && grep -q '<true/>' <<<"$xml"; then
+  elif is_f18 "$xml"; then
     say "F18 (켜짐)" "F18 (enabled)"
   elif grep -q '<false/>' <<<"$xml"; then
     say "꺼짐" "disabled"
@@ -336,12 +357,18 @@ do_install() {
          "Shortcut: Select the previous input source = F18 (user: $TUSER)"
   fi
 
-  # 처음 바꿀 때의 원래 값을 보관 (삭제할 때 복원)
+  cur=$(user_hotkey get "$id") ||
+    die "단축키 설정을 읽지 못했습니다. --no-hotkey 로 키 매핑만 설치할 수 있습니다" \
+        "Could not read shortcut settings. Use --no-hotkey to install only the key mapping"
+
+  # 처음 바꿀 때의 원래 값을 보관 (삭제할 때 복원).
+  # 기록이 있는데 지금 값이 F18 이 아니면, 지난번 설치가 저장에 실패한 것이므로
+  # (2.0.0 의 plutil 오류 등) 그 기록은 버리고 지금 값을 원래 값으로 다시 기록.
   bk=$(backup_file "$id")
+  if [[ -f $bk ]] && ! is_f18 "$cur"; then
+    rm -f "$bk"
+  fi
   if [[ ! -f $bk ]]; then
-    cur=$(user_hotkey get "$id") ||
-      die "단축키 설정을 읽지 못했습니다. --no-hotkey 로 키 매핑만 설치할 수 있습니다" \
-          "Could not read shortcut settings. Use --no-hotkey to install only the key mapping"
     mkdir -p "$STATE_DIR"
     printf '%s\n' "$cur" >"$bk"
     info "원래 값 보관: $(describe_hotkey "$cur")" "Saved original value: $(describe_hotkey "$cur")"
@@ -373,11 +400,23 @@ do_uninstall() {
 
   [[ -z $TUSER ]] && return 0
   step "단축키 복원 (사용자: $TUSER)" "Restoring shortcut (user: $TUSER)"
-  local id bk restored=0
+  local id bk cur restored=0
   for id in 60 61; do
     bk=$(backup_file "$id")
     [[ -f $bk ]] || continue
-    if ! user_hotkey restore "$id" "$(cat "$bk")"; then
+    cur=$(user_hotkey get "$id" || echo ERROR)
+    if [[ $cur == ERROR ]]; then
+      warn "단축키 $id 를 읽지 못해 그대로 둡니다 (기록 보관: $bk)" \
+           "Could not read shortcut $id, leaving it (backup kept: $bk)"
+      continue
+    fi
+    if ! is_f18 "$cur"; then
+      # 설치 후 사용자가 직접 바꿨거나 설치가 실패했던 경우: 건드리지 않음
+      rm -f "$bk"
+      info "단축키 $id 는 F18 이 아니어서 그대로 둡니다" "Shortcut $id is not F18, leaving it as is"
+      continue
+    fi
+    if ! user_hotkey set "$id" "$(cat "$bk")"; then
       warn "단축키 $id 복원 실패 (기록 보관: $bk)" "Failed to restore shortcut $id (backup kept: $bk)"
       continue
     fi
