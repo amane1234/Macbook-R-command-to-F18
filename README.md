@@ -1,106 +1,174 @@
-# 오른쪽 커맨드키를 F18키로 변경
+# 오른쪽 커맨드키를 한/영 전환키로 (F18)
 
-맥os 상, **오른쪽 커맨드** 키 (`⌘`) 를 **F18** 키로 설정하는 스크립트 입니다. `hidutil` 을 사용합니다
+맥의 **오른쪽 Command(⌘)** 키를 **F18** 키로 바꾸고, F18을 **한/영(입력 소스) 전환 단축키로 자동 등록**하는 스크립트입니다.
 
-## 설치 방법
+- 재부팅할 필요 없이 바로 적용됩니다.
+- 시스템 설정에서 단축키를 직접 바꿀 필요가 없습니다.
+- macOS 기본 도구(`hidutil`, `launchctl`, `defaults`, `plutil`)만 사용합니다. 별도 앱을 설치하지 않습니다.
+- 메시지는 시스템 언어에 따라 한국어 또는 영어로 나옵니다.
 
-### 1. 스크립트를 다운로드 + 적용법
+[English below](#remap-right-command-to-f18-input-source-switch)
 
-밑 bash에 적혀있는 줄을 복사후, Terminal 앱에 붙여넣기 합니다.
+## 설치
 
-```bash
-# 스크립트 다운
-curl -O https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/refs/heads/main/Keyremapper_kr.sh
-
-# 스크립트 실행 권한 부여
-chmod +x Keyremapper_kr.sh
-
-# 실행 (sudo 비밀번호가 필요합니다)
-./Keyremapper_kr.sh
-
-# 사용 후 삭제
-rm Keyremapper_kr.sh
-```
-
-### 2. 재부팅 이후, 키 설정이 제대로 되었는지 확인 합니다
-
-스크립트를 설치 후 재부팅을 합니다. 그 이후 오른쪽 커맨드키가 F18 키로 정상적으로 리맵핑이 되었는지 확인합니다.
-
-Macos에 있는 기본 키보드앱을 사용해서 확인 할 수 있습니다. 
-
-(재부팅이 필요한 동작입니다)
-
-### 3. 리맵핑된 오른쪽 커맨드키를 한/영 전환키로 사용하는법
-
-맥OS의 시스템 설정 > 키보드 > 키보드 단축키 > 입력 소스 > "입력 메뉴에서 다음 소스 선택" 을 선택하고
-
-오른쪽 커맨드키(이 시점에서는 F18키로 리맵핑되어있음)를 누르면 완료 됩니다.
-
-### 4. 삭제 방법
-
-키보드 리맵핑을 비활성화, 삭제 하고 싶다면 
-
-밑 bash에 적혀있는 줄을 복사후, Terminal 앱에 붙여넣기 합니다.
-
+터미널 앱을 열고 아래 명령을 차례로 붙여넣습니다.
 
 ```bash
-sudo rm /Library/LaunchAgents/userkeymapping.plist
-rm /Users/Shared/bin/userkeymapping
+curl -fsSLO https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh
 ```
----
-
-
-
-
-# Remap Right Command Key to F18 on macOS
-
-Remapping the **Right Command** key (`⌘`) to the **F18** key on macOS using a custom script and `hidutil`. 
-
-## Step-by-Step Instructions
-
-### 1. Enable the Remapping
 
 ```bash
-# Download the script
-curl -O https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/refs/heads/main/Keyremapper.sh
-
-# Make it executable
-chmod +x Keyremapper.sh
-
-# Run it (will auto-sudo)
-./Keyremapper.sh
-
-# Remove it
-rm Keyremapper.sh
+bash Keyremapper.sh
 ```
 
-### 2. Verify the Remapping after reboot.
+맥 로그인 암호를 물어보면 입력합니다. 끝나면 바로 오른쪽 ⌘ 키로 한/영이 전환됩니다.
 
-After running the commands above and reboot, the **Right Command** key will now act as **F18**. You can test this by pressing the Right Command key and checking if your system recognizes it as the F18 key (e.g., using a key event tester or a keyboard shortcut that utilizes F18).
+스크립트가 하는 일:
 
-### 3. Disable the Remapping (If Needed)
+1. 오른쪽 ⌘ 키를 F18로 바꿉니다 (`hidutil`).
+2. 로그인할 때마다 같은 설정이 다시 적용되도록 `/Library/LaunchAgents/com.github.amane1234.rcmd-f18.plist`를 설치합니다.
+3. **시스템 설정 > 키보드 > 키보드 단축키 > 입력 소스 > 입력 메뉴에서 다음 소스 선택**을 F18로 바꿉니다.
+   원래 쓰던 단축키는 보관해 두었다가 삭제할 때 복원합니다.
 
-If you ever need to **disable** the remapping, run the following commands to remove the process:
+단축키가 바로 동작하지 않으면 로그아웃 후 다시 로그인하세요.
+단축키를 바로 적용할 때 Apple의 비공개 도구(`activateSettings`)를 쓰는데, macOS 버전에 따라 동작하지 않을 수 있습니다.
+
+### 옵션
+
+| 옵션 | 설명 |
+|---|---|
+| (없음) | 설치 |
+| `--status` | 현재 상태 확인 (관리자 암호 필요 없음) |
+| `--uninstall` | 삭제: 키 매핑 해제, 단축키를 원래대로 복원 |
+| `--hotkey=previous` | "입력 메뉴에서 다음 소스 선택" 대신 **"이전 입력 소스 선택"**에 F18 등록 |
+| `--no-hotkey` | 단축키는 건드리지 않고 키 매핑만 설치 |
+| `--lang=ko`, `--lang=en` | 메시지 언어 지정 |
+
+입력 소스가 한국어와 ABC 두 개뿐이면 기본값(다음 소스 선택)으로 충분합니다.
+일본어 등 입력 소스가 3개 이상이면 `--hotkey=previous`를 추천합니다. 마지막에 쓴 두 입력 소스 사이만 오갑니다.
+
+## 확인
 
 ```bash
-sudo rm /Library/LaunchAgents/userkeymapping.plist
-rm /Users/Shared/bin/userkeymapping
+bash Keyremapper.sh --status
 ```
----
 
-### Notes:
+```
+==> 상태
+  ✓ 오른쪽 ⌘ → F18 적용 중
+  ✓ 로그인 시 자동 적용: /Library/LaunchAgents/com.github.amane1234.rcmd-f18.plist
+  - 이전 입력 소스 선택 (60): 기본값 (변경한 적 없음)
+  - 입력 메뉴에서 다음 소스 선택 (61): F18 (켜짐)
+```
 
-- The **Right Command** key has a `HIDKeyboardModifierMappingSrc` value of `0x7000000e7`, and **F18** has a `HIDKeyboardModifierMappingDst` value of `0x70000006d`. You can change these values in the script to remap different keys as needed.
-- The script uses **LaunchAgents** to make the remapping persist after a reboot.
-  
----
+## 삭제
 
-### Source:
+```bash
+bash Keyremapper.sh --uninstall
+```
 
-코드를 밑의 블로그에서 가져와 약간의 변형과 개량을 했습니다
+오른쪽 ⌘ 키가 원래대로 돌아오고, 입력 소스 단축키도 설치 전 상태로 복원됩니다.
 
-작동방식(hidutil 을 사용해서 0x7000000e7 를 0x70000006d 으로 재배치)은 완전히 똑같습니다.
+## 예전 버전(1.x)에서 업데이트
+
+새 스크립트로 설치하면 예전 버전이 만든 파일을 자동으로 정리합니다.
+
+- `/Library/LaunchAgents/userkeymapping.plist`
+- `/Users/Shared/bin/userkeymapping`
+
+예전 버전은 로그인할 때마다 실행되는 스크립트를 `/Users/Shared/bin`에 두었습니다.
+`/Users/Shared`는 모든 사용자가 쓸 수 있는 폴더라서, 다른 사용자가 그 스크립트를 바꿔치기할 수 있었습니다.
+새 버전은 `hidutil` 명령을 LaunchAgent에 직접 넣어 별도 스크립트 파일을 쓰지 않습니다.
+
+`Keyremapper_kr.sh`는 `Keyremapper.sh` 하나로 합쳤습니다. 시스템 언어가 한국어면 한국어로 안내합니다.
+
+## 알아둘 점
+
+- 오른쪽 ⌘ 키는 더 이상 Command 키로 동작하지 않습니다. 왼쪽 ⌘ 키는 그대로입니다.
+- 키 매핑은 외장 키보드를 포함한 모든 키보드에 적용됩니다.
+  블루투스 키보드를 다시 연결한 뒤 동작하지 않으면, 다시 로그인하거나 설치를 한 번 더 실행하세요.
+- `hidutil` 매핑은 하나로 덮어써집니다. `hidutil`로 다른 키도 바꿔 쓰고 있었다면 설치할 때 경고가 나옵니다.
+  (시스템 설정 > 키보드 > 보조 키에서 바꾼 설정은 영향을 받지 않습니다.)
+- Karabiner-Elements 같은 키 매핑 앱과 함께 쓰면 서로 충돌할 수 있습니다.
+- 다른 키로 바꾸고 싶다면 스크립트의 `SRC_HEX`, `DST_HEX` 값을 수정하세요. 키 값은 [Keys HEX values.txt](Keys%20HEX%20values.txt)에 있습니다.
+  F18이 아닌 키를 쓰면 단축키 부분은 `--no-hotkey`로 건너뛰고 시스템 설정에서 직접 지정해야 합니다.
+
+## 출처
+
+키 매핑 방법(`hidutil`로 `0x7000000e7`을 `0x70000006d`로 바꾸기)은 아래 블로그를 참고했습니다.
 
 - https://juil.dev/mac-right-command-to-hangul/
-  
+
 ---
+
+# Remap Right Command to F18 (input source switch)
+
+Remaps the **right Command (⌘)** key to **F18** on macOS and **sets F18 as the input source switching shortcut** automatically.
+
+- Takes effect immediately. No reboot needed.
+- No need to change the shortcut in System Settings by hand.
+- Uses only built-in macOS tools (`hidutil`, `launchctl`, `defaults`, `plutil`).
+
+## Install
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh
+```
+
+```bash
+bash Keyremapper.sh
+```
+
+Enter your password when asked. The right ⌘ key now switches input sources.
+
+What it does:
+
+1. Remaps right ⌘ to F18 with `hidutil`.
+2. Installs `/Library/LaunchAgents/com.github.amane1234.rcmd-f18.plist` so the mapping is applied again at every login.
+3. Sets **System Settings > Keyboard > Keyboard Shortcuts > Input Sources > Select next source in Input menu** to F18.
+   The previous shortcut is saved and restored on uninstall.
+
+If the shortcut does not work right away, log out and log back in.
+The script uses Apple's private `activateSettings` tool to apply it immediately, which may not work on every macOS version.
+
+### Options
+
+| Option | Description |
+|---|---|
+| (none) | Install |
+| `--status` | Show status (no password needed) |
+| `--uninstall` | Remove the mapping and restore the original shortcut |
+| `--hotkey=previous` | Use **"Select the previous input source"** instead of "Select next source in Input menu" |
+| `--no-hotkey` | Only remap the key, leave shortcuts alone |
+| `--lang=ko`, `--lang=en` | Message language |
+
+With exactly two input sources the default is fine. With three or more, `--hotkey=previous` toggles between the last two.
+
+## Uninstall
+
+```bash
+bash Keyremapper.sh --uninstall
+```
+
+## Upgrading from 1.x
+
+Installing the new script removes the files created by the old version
+(`/Library/LaunchAgents/userkeymapping.plist`, `/Users/Shared/bin/userkeymapping`).
+The old version ran a script from `/Users/Shared/bin` at every login. Since `/Users/Shared` is writable by all users,
+another user could replace it. The new version puts the `hidutil` command directly in the LaunchAgent.
+
+`Keyremapper_kr.sh` has been merged into `Keyremapper.sh`, which picks Korean or English from the system language.
+
+## Notes
+
+- The right ⌘ key no longer acts as Command. The left ⌘ key is unchanged.
+- The mapping applies to all keyboards, including external ones. If it stops working after reconnecting
+  a Bluetooth keyboard, log in again or run the installer once more.
+- `hidutil` keeps a single mapping list, so other `hidutil` mappings are replaced (the installer warns you).
+  Modifier key settings in System Settings are not affected.
+- Key mapping apps such as Karabiner-Elements may conflict.
+- To remap other keys, change `SRC_HEX` and `DST_HEX` in the script. See [Keys HEX values.txt](Keys%20HEX%20values.txt).
+
+## Source
+
+The `hidutil` mapping (`0x7000000e7` → `0x70000006d`) is based on https://juil.dev/mac-right-command-to-hangul/
