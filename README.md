@@ -220,14 +220,14 @@ another user could replace it. The new version puts the `hidutil` command direct
 Opens a new terminal window with **Control + Option + T**, like Ctrl+Alt+T on Ubuntu.
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/TerminalHotkey.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/TerminalHotkey.sh)" -- --lang=en
 ```
 
 - No password and no Accessibility or Input Monitoring permission needed. It installs for your account only
   and uses the macOS global hotkey API (`RegisterEventHotKey`).
 - It builds a small helper on your Mac, so **Xcode Command Line Tools** are required (`xcode-select --install`).
 - Opens a new window in your home folder even when Terminal is already running.
-- Options: `-- --app=iTerm` (another terminal app), `-- --status`, `-- --uninstall`.
+- Options: `-- --lang=en --app=iTerm` (another terminal app), `-- --lang=en --status`, `-- --lang=en --uninstall`.
 - macOS cannot tell left and right Option apart for hotkeys, so right Option + Control + T also works.
 
 ## Source
