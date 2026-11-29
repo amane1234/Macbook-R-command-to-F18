@@ -109,6 +109,29 @@ bash Keyremapper.sh
 - 다른 키로 바꾸고 싶다면 스크립트의 `SRC_HEX`, `DST_HEX` 값을 수정하세요. 키 값은 [Keys HEX values.txt](Keys%20HEX%20values.txt)에 있습니다.
   F18이 아닌 키를 쓰면 단축키 부분은 `--no-hotkey`로 건너뛰고 시스템 설정에서 직접 지정해야 합니다.
 
+## 덤: Control + Option + T 로 터미널 열기 (Ubuntu 처럼)
+
+Ubuntu의 Ctrl+Alt+T처럼 **Control + Option + T**를 누르면 새 터미널 창이 열리게 합니다.
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/TerminalHotkey.sh)"
+```
+
+- 관리자 암호가 필요 없습니다. 내 계정에만 설치됩니다.
+- 손쉬운 사용이나 입력 모니터링 권한도 필요 없습니다. macOS의 전역 단축키 기능(`RegisterEventHotKey`)을 씁니다.
+- 단축키를 기다리는 작은 프로그램을 이 Mac에서 직접 빌드합니다. 그래서 **Xcode 명령줄 도구**가 필요합니다.
+  없으면 스크립트가 안내하니, `xcode-select --install`로 설치한 뒤 다시 실행하세요.
+- Terminal이 이미 열려 있어도 홈 폴더에서 새 창이 열립니다.
+
+| 옵션 | 설명 |
+|---|---|
+| `-- --app=iTerm` | 다른 터미널 앱 사용 (예: `iTerm`, `Ghostty`) |
+| `-- --status` | 상태 확인 |
+| `-- --uninstall` | 삭제 |
+
+macOS는 왼쪽과 오른쪽 Option 키를 구분해 단축키를 등록할 수 없어서 오른쪽 Option + Control + T도 동작합니다.
+맥북 내장 키보드에는 Control 키가 왼쪽에만 있습니다.
+
 ## 출처
 
 키 매핑 방법(`hidutil`로 `0x7000000e7`을 `0x70000006d`로 바꾸기)은 아래 블로그를 참고했습니다.
@@ -191,6 +214,21 @@ another user could replace it. The new version puts the `hidutil` command direct
   Modifier key settings in System Settings are not affected.
 - Key mapping apps such as Karabiner-Elements may conflict.
 - To remap other keys, change `SRC_HEX` and `DST_HEX` in the script. See [Keys HEX values.txt](Keys%20HEX%20values.txt).
+
+## Bonus: open a terminal with Control + Option + T (like Ubuntu)
+
+Opens a new terminal window with **Control + Option + T**, like Ctrl+Alt+T on Ubuntu.
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/TerminalHotkey.sh)"
+```
+
+- No password and no Accessibility or Input Monitoring permission needed. It installs for your account only
+  and uses the macOS global hotkey API (`RegisterEventHotKey`).
+- It builds a small helper on your Mac, so **Xcode Command Line Tools** are required (`xcode-select --install`).
+- Opens a new window in your home folder even when Terminal is already running.
+- Options: `-- --app=iTerm` (another terminal app), `-- --status`, `-- --uninstall`.
+- macOS cannot tell left and right Option apart for hotkeys, so right Option + Control + T also works.
 
 ## Source
 
