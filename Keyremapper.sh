@@ -8,12 +8,12 @@
 # Remaps the right Command (⌘) key to F18 on macOS and registers F18 as the
 # input source switching shortcut. Takes effect immediately, no reboot needed.
 #
-# 사용법 / Usage:
-#   bash Keyremapper.sh                    설치 / install
-#   bash Keyremapper.sh --uninstall        삭제 / uninstall
-#   bash Keyremapper.sh --status           상태 확인 / show status
-#   bash Keyremapper.sh --hotkey=previous  "이전 입력 소스 선택"에 등록
-#   bash Keyremapper.sh --no-hotkey        단축키는 등록하지 않음
+# 사용법 / Usage (다운로드 없이 바로 실행 / run without downloading):
+#   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)"
+#   /bin/bash -c "$(curl -fsSL .../Keyremapper.sh)" -- --uninstall
+#
+# 파일로 받아서 실행해도 됩니다 / or as a file:
+#   bash Keyremapper.sh [--uninstall | --status | --hotkey=previous | --no-hotkey]
 #
 # macOS 기본 bash(3.2)에서 동작하도록 작성했습니다.
 #
@@ -23,6 +23,7 @@ readonly VERSION="2.0.0"
 readonly LABEL="com.github.amane1234.rcmd-f18"
 readonly PLIST="/Library/LaunchAgents/$LABEL.plist"
 readonly STATE_DIR="/Library/Application Support/RcmdF18"
+readonly SELF_URL="https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh"
 
 # 예전 버전(1.x)이 설치한 파일
 readonly LEGACY_LABEL="userkeymapping"
@@ -48,8 +49,17 @@ UI_LANG=""
 
 # ------------------------------------------------------------------ 언어
 detect_lang() {
-  local loc
-  loc=$(defaults read -g AppleLocale 2>/dev/null || true)
+  local loc u
+  if [[ $EUID -eq 0 ]]; then
+    # curl ... | sudo bash 처럼 처음부터 root 로 실행된 경우: 화면 사용자의 언어
+    u=$(stat -f%Su /dev/console 2>/dev/null || true)
+    [[ -z $u || $u == root ]] && u=${SUDO_USER:-}
+    if [[ -n $u && $u != root ]]; then
+      loc=$(sudo -u "$u" defaults read -g AppleLocale 2>/dev/null || true)
+    fi
+  else
+    loc=$(defaults read -g AppleLocale 2>/dev/null || true)
+  fi
   case "${loc:-${LANG:-}}" in
     ko*) echo ko ;;
     *)   echo en ;;
@@ -70,6 +80,7 @@ usage() {
 Keyremapper $VERSION — 오른쪽 Command(⌘) 키를 F18(한/영 전환)으로
 
 사용법: bash Keyremapper.sh [옵션]
+   또는 /bin/bash -c "\$(curl -fsSL $SELF_URL)" -- [옵션]
 
   (옵션 없음)          설치: 오른쪽 ⌘ → F18, F18 을 입력 소스 전환 단축키로 등록
   --uninstall          삭제: 키 매핑 해제, 단축키를 원래대로 복원
@@ -85,6 +96,7 @@ EOF
 Keyremapper $VERSION — Right Command (⌘) key to F18 (input source switch)
 
 Usage: bash Keyremapper.sh [options]
+   or  /bin/bash -c "\$(curl -fsSL $SELF_URL)" -- [options]
 
   (no option)          Install: right ⌘ → F18, and set F18 as the input source shortcut
   --uninstall          Uninstall: remove the mapping and restore the original shortcut
@@ -405,9 +417,27 @@ do_status() {
 }
 
 # ------------------------------------------------------------------ 시작
+# sudo 로 자기 자신을 다시 실행. 실행 방법마다 스크립트 내용을 얻는 곳이 다름:
+#   bash Keyremapper.sh               → 파일 경로($0)
+#   /bin/bash -c "$(curl ...)"        → 명령 문자열(BASH_EXECUTION_STRING)
+#   curl ... | bash                   → 표준입력이라 다시 읽을 수 없으므로 한 번 더 내려받음
+reexec_as_root() {
+  local prompt=$1 src
+  shift
+  if [[ -n ${BASH_EXECUTION_STRING:-} ]]; then
+    exec sudo -p "$prompt" /bin/bash -c "$BASH_EXECUTION_STRING" keyremapper ${1+"$@"}
+  elif [[ -f $0 && $0 != bash && $0 != -bash && $0 != */bash ]]; then
+    exec sudo -p "$prompt" /bin/bash "$0" ${1+"$@"}
+  fi
+  src=$(curl -fsSL "$SELF_URL") ||
+    die "스크립트를 다시 내려받지 못했습니다. 'curl ... | sudo bash' 로 실행해 보세요" \
+        "Could not download the script again. Try 'curl ... | sudo bash'"
+  exec sudo -p "$prompt" /bin/bash -c "$src" keyremapper ${1+"$@"}
+}
+
 main() {
   BAD_ARG=""
-  parse_args "$@"
+  parse_args ${1+"$@"}
   [[ -n $UI_LANG ]] || UI_LANG=$(detect_lang)
 
   if [[ $ACTION == help ]]; then
@@ -424,7 +454,7 @@ main() {
     local prompt
     prompt=$(say "관리자 권한이 필요합니다. 맥 로그인 암호를 입력하세요: " \
                  "Administrator privileges are required. Enter your password: ")
-    exec sudo -p "$prompt" /bin/bash "$0" "$@" "--lang=$UI_LANG"
+    reexec_as_root "$prompt" ${1+"$@"} "--lang=$UI_LANG"
   fi
 
   find_user
@@ -436,4 +466,10 @@ main() {
   printf '\n'
 }
 
-main "$@"
+# /bin/bash -c "$(curl ...)" --uninstall 처럼 '--' 를 빠뜨리면 첫 옵션이 $0 으로 들어감.
+# 그대로 두면 옵션이 무시되고 설치가 실행되므로 옵션으로 되돌려 줌.
+if [[ -n ${BASH_EXECUTION_STRING:-} && $0 == --?* ]]; then
+  main "$0" ${1+"$@"}
+else
+  main ${1+"$@"}
+fi

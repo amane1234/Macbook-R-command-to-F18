@@ -11,14 +11,10 @@
 
 ## 설치
 
-터미널 앱을 열고 아래 명령을 차례로 붙여넣습니다.
+터미널 앱을 열고 아래 명령 한 줄을 붙여넣습니다. 파일을 따로 내려받을 필요가 없습니다.
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh
-```
-
-```bash
-bash Keyremapper.sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)"
 ```
 
 맥 로그인 암호를 물어보면 입력합니다. 끝나면 바로 오른쪽 ⌘ 키로 한/영이 전환됩니다.
@@ -35,6 +31,12 @@ bash Keyremapper.sh
 
 ### 옵션
 
+옵션은 명령 끝에 `--` 를 붙이고 그 뒤에 씁니다.
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)" -- --hotkey=previous
+```
+
 | 옵션 | 설명 |
 |---|---|
 | (없음) | 설치 |
@@ -50,7 +52,7 @@ bash Keyremapper.sh
 ## 확인
 
 ```bash
-bash Keyremapper.sh --status
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)" -- --status
 ```
 
 ```
@@ -64,10 +66,24 @@ bash Keyremapper.sh --status
 ## 삭제
 
 ```bash
-bash Keyremapper.sh --uninstall
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)" -- --uninstall
 ```
 
 오른쪽 ⌘ 키가 원래대로 돌아오고, 입력 소스 단축키도 설치 전 상태로 복원됩니다.
+
+### 파일로 받아서 실행하기
+
+인터넷에서 받은 스크립트를 바로 실행하는 것이 꺼려지면, 파일로 받아 내용을 확인한 뒤 실행해도 됩니다.
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh
+```
+
+```bash
+bash Keyremapper.sh
+```
+
+`curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh | bash` 처럼 파이프로 실행해도 동작합니다.
 
 ## 예전 버전(1.x)에서 업데이트
 
@@ -111,12 +127,10 @@ Remaps the **right Command (⌘)** key to **F18** on macOS and **sets F18 as the
 
 ## Install
 
-```bash
-curl -fsSLO https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh
-```
+Paste this one line into Terminal. No need to download a file first.
 
 ```bash
-bash Keyremapper.sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)"
 ```
 
 Enter your password when asked. The right ⌘ key now switches input sources.
@@ -133,6 +147,12 @@ The script uses Apple's private `activateSettings` tool to apply it immediately,
 
 ### Options
 
+Put options after `--` at the end of the command:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)" -- --hotkey=previous
+```
+
 | Option | Description |
 |---|---|
 | (none) | Install |
@@ -147,8 +167,11 @@ With exactly two input sources the default is fine. With three or more, `--hotke
 ## Uninstall
 
 ```bash
-bash Keyremapper.sh --uninstall
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)" -- --uninstall
 ```
+
+To review the script before running it, download it with `curl -fsSLO https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh` and run `bash Keyremapper.sh`.
+Piping (`curl -fsSL ... | bash`) also works.
 
 ## Upgrading from 1.x
 
