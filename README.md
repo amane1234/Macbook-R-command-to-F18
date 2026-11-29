@@ -130,7 +130,7 @@ Remaps the **right Command (⌘)** key to **F18** on macOS and **sets F18 as the
 Paste this one line into Terminal. No need to download a file first.
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)" --lang=en
 ```
 
 Enter your password when asked. The right ⌘ key now switches input sources.
@@ -150,7 +150,7 @@ The script uses Apple's private `activateSettings` tool to apply it immediately,
 Put options after `--` at the end of the command:
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)" -- --hotkey=previous
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)" -- --lang=en --hotkey=previous
 ```
 
 | Option | Description |
@@ -167,7 +167,7 @@ With exactly two input sources the default is fine. With three or more, `--hotke
 ## Uninstall
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)" -- --uninstall
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh)" -- --lang=en --uninstall
 ```
 
 To review the script before running it, download it with `curl -fsSLO https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/Keyremapper.sh` and run `bash Keyremapper.sh`.
