@@ -109,9 +109,9 @@ bash Keyremapper.sh
 - 다른 키로 바꾸고 싶다면 스크립트의 `SRC_HEX`, `DST_HEX` 값을 수정하세요. 키 값은 [Keys HEX values.txt](Keys%20HEX%20values.txt)에 있습니다.
   F18이 아닌 키를 쓰면 단축키 부분은 `--no-hotkey`로 건너뛰고 시스템 설정에서 직접 지정해야 합니다.
 
-## 덤: Control + Option + T 로 터미널 열기 (Ubuntu 처럼)
+## 덤: Control + Command + T 로 터미널 열기 (Ubuntu 처럼)
 
-Ubuntu의 Ctrl+Alt+T처럼 **Control + Option + T**를 누르면 새 터미널 창이 열리게 합니다.
+Ubuntu의 Ctrl+Alt+T처럼 **Control + 왼쪽 Command + T**를 누르면 새 터미널 창이 열리게 합니다.
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/TerminalHotkey.sh)"
@@ -129,8 +129,11 @@ Ubuntu의 Ctrl+Alt+T처럼 **Control + Option + T**를 누르면 새 터미널 �
 | `-- --status` | 상태 확인 |
 | `-- --uninstall` | 삭제 |
 
-macOS는 왼쪽과 오른쪽 Option 키를 구분해 단축키를 등록할 수 없어서 오른쪽 Option + Control + T도 동작합니다.
-맥북 내장 키보드에는 Control 키가 왼쪽에만 있습니다.
+위의 Keyremapper로 오른쪽 Command를 F18로 바꿨다면 오른쪽 Command는 더 이상 Command가 아니므로 **왼쪽 Command로만** 동작합니다.
+Keyremapper 없이 쓰면 오른쪽 Command + Control + T도 동작합니다(macOS 단축키는 왼쪽·오른쪽을 구분하지 않습니다).
+
+Finder의 "사이드바에 추가"(Control + Command + T)보다 이 단축키가 먼저 동작합니다.
+이전 버전(Control + Option + T)을 설치했다면 같은 명령을 다시 실행하면 바뀝니다.
 
 ## 출처
 
@@ -215,9 +218,9 @@ another user could replace it. The new version puts the `hidutil` command direct
 - Key mapping apps such as Karabiner-Elements may conflict.
 - To remap other keys, change `SRC_HEX` and `DST_HEX` in the script. See [Keys HEX values.txt](Keys%20HEX%20values.txt).
 
-## Bonus: open a terminal with Control + Option + T (like Ubuntu)
+## Bonus: open a terminal with Control + Command + T (like Ubuntu)
 
-Opens a new terminal window with **Control + Option + T**, like Ctrl+Alt+T on Ubuntu.
+Opens a new terminal window with **Control + left Command + T**, like Ctrl+Alt+T on Ubuntu.
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/amane1234/Macbook-R-command-to-F18/main/TerminalHotkey.sh)" -- --lang=en
@@ -228,7 +231,10 @@ Opens a new terminal window with **Control + Option + T**, like Ctrl+Alt+T on Ub
 - It builds a small helper on your Mac, so **Xcode Command Line Tools** are required (`xcode-select --install`).
 - Opens a new window in your home folder even when Terminal is already running.
 - Options: `-- --lang=en --app=iTerm` (another terminal app), `-- --lang=en --status`, `-- --lang=en --uninstall`.
-- macOS cannot tell left and right Option apart for hotkeys, so right Option + Control + T also works.
+- With Keyremapper installed, right Command is F18, so only left Command works. Without it, right Command works too
+  (macOS hotkeys do not distinguish left and right).
+- It takes precedence over Finder's "Add to Sidebar" (Control + Command + T).
+- If you installed the earlier Control + Option + T version, run the same command again to switch.
 
 ## Source
 

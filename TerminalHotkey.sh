@@ -2,8 +2,11 @@
 #
 # TerminalHotkey.sh
 #
-# Ubuntu 처럼 Control + Option(Alt) + T 를 누르면 새 터미널 창을 엽니다.
-# Opens a new terminal window with Control + Option (Alt) + T, like Ubuntu.
+# Control + Command + T 를 누르면 새 터미널 창을 엽니다 (Ubuntu 의 Ctrl+Alt+T 처럼).
+# Opens a new terminal window with Control + Command + T (like Ctrl+Alt+T on Ubuntu).
+#
+# Keyremapper.sh 로 오른쪽 Command 를 F18 로 바꿨다면 왼쪽 Command 로만 동작합니다.
+# If Keyremapper.sh turned right Command into F18, only left Command triggers it.
 #
 # 작은 백그라운드 프로그램을 이 Mac 에서 직접 빌드해 로그인할 때 자동 실행합니다.
 # macOS 의 전역 단축키 API(Carbon RegisterEventHotKey)를 써서
@@ -19,7 +22,7 @@
 #
 set -euo pipefail
 
-readonly VERSION="1.0.0"
+readonly VERSION="1.1.0"
 readonly LABEL="com.github.amane1234.terminal-hotkey"
 readonly APP_DIR="$HOME/Library/Application Support/TerminalHotkey"
 readonly BIN="$APP_DIR/terminal-hotkey"
@@ -52,7 +55,7 @@ step() { printf '\n\033[1m==> '; say "$@"; printf '\033[0m'; }
 usage() {
   if [[ $UI_LANG == ko ]]; then
     cat <<EOF
-TerminalHotkey $VERSION — Control + Option + T 로 새 터미널 창 열기
+TerminalHotkey $VERSION — Control + Command + T 로 새 터미널 창 열기
 
 사용법: /bin/bash -c "\$(curl -fsSL $SELF_URL)" -- [옵션]
    또는 bash TerminalHotkey.sh [옵션]
@@ -66,7 +69,7 @@ TerminalHotkey $VERSION — Control + Option + T 로 새 터미널 창 열기
 EOF
   else
     cat <<EOF
-TerminalHotkey $VERSION — open a new terminal window with Control + Option + T
+TerminalHotkey $VERSION — open a new terminal window with Control + Command + T
 
 Usage: /bin/bash -c "\$(curl -fsSL $SELF_URL)" -- [options]
    or  bash TerminalHotkey.sh [options]
@@ -97,7 +100,7 @@ parse_args() {
 }
 
 # ------------------------------------------------------------------ 단축키 프로그램 (Swift)
-# Control + Option + T 를 전역 단축키로 등록하고, 눌리면
+# Control + Command + T 를 전역 단축키로 등록하고, 눌리면
 # "open -a 앱 ~" 으로 홈 폴더에서 새 터미널 창을 엽니다.
 # (폴더를 열게 하면 Terminal 이 이미 실행 중이어도 새 창이 열리고,
 #  AppleScript 를 쓰지 않으므로 '자동화' 권한도 필요 없습니다.)
@@ -137,17 +140,17 @@ if handlerStatus != noErr {
 var hotKeyRef: EventHotKeyRef?
 let hotKeyID = EventHotKeyID(signature: OSType(0x544D_4E4C), id: 1) // 'TMNL'
 let status = RegisterEventHotKey(UInt32(kVK_ANSI_T),
-                                 UInt32(controlKey | optionKey),
+                                 UInt32(controlKey | cmdKey),
                                  hotKeyID,
                                  GetEventDispatcherTarget(),
                                  0,
                                  &hotKeyRef)
 if status != noErr {
     // 다른 앱이 이미 같은 단축키를 쓰는 경우 등. 다시 띄워도 소용없으므로 정상 종료.
-    writeLog("ERROR: could not register Control+Option+T (OSStatus \(status)). Another app may already use it.")
+    writeLog("ERROR: could not register Control+Command+T (OSStatus \(status)). Another app may already use it.")
     exit(0)
 }
-writeLog("registered Control+Option+T -> \(appName)")
+writeLog("registered Control+Command+T -> \(appName)")
 
 let app = NSApplication.shared
 app.setActivationPolicy(.prohibited)   // Dock 아이콘, 메뉴 막대 없음
@@ -246,10 +249,10 @@ do_install() {
     tries=$((tries + 1))
   done
   if grep -q 'registered' "$LOG" 2>/dev/null; then
-    ok "완료! Control + Option + T 를 눌러 보세요" "Done! Press Control + Option + T"
+    ok "완료! Control + Command + T 를 눌러 보세요" "Done! Press Control + Command + T"
   elif grep -q 'ERROR' "$LOG" 2>/dev/null; then
-    die "단축키를 등록하지 못했습니다. 다른 앱이 Control + Option + T 를 이미 쓰고 있을 수 있습니다" \
-        "Could not register the shortcut. Another app may already use Control + Option + T"
+    die "단축키를 등록하지 못했습니다. 다른 앱이 Control + Command + T 를 이미 쓰고 있을 수 있습니다" \
+        "Could not register the shortcut. Another app may already use Control + Command + T"
   else
     warn "등록 결과를 확인하지 못했습니다. --status 로 확인하세요" \
          "Could not confirm the result. Check with --status"
@@ -261,7 +264,7 @@ do_uninstall() {
   launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
   rm -f "$PLIST" "$BIN" "$LOG"
   rmdir "$APP_DIR" 2>/dev/null || true
-  ok "Control + Option + T 단축키를 제거했습니다" "Removed the Control + Option + T shortcut"
+  ok "Control + Command + T 단축키를 제거했습니다" "Removed the Control + Command + T shortcut"
 }
 
 do_status() {
